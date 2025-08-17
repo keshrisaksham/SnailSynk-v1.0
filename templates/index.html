@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SnailSynk</title>
+    <link rel="icon" href="{{ url_for('static', filename='favicon.png') }}" type="image/png">
+    <link rel="stylesheet" href="{{ url_for('static', filename='variables.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='light-theme.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='dark-theme.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='mobile-responsive.css') }}">
+
+    <script>
+        (function() {
+            const theme = localStorage.getItem('theme');
+            if (theme === 'dark') {
+                document.documentElement.classList.add('dark');
+            } else if (theme === 'light') {
+                document.documentElement.classList.remove('dark');
+            } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                document.documentElement.classList.add('dark');
+            }
+        })();
+    </script>
+</head>
+<body>
+    <div id="fullPageDropZone" class="full-page-drop-zone">
+        <div class="drop-zone-content">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="upload-icon">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="17 8 12 3 7 8"></polyline>
+                <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+            <p>Drop Files Anywhere to Upload</p>
+        </div>
+    </div>
+
+    <header class="app-header">
+        <div class="app-container">
+            <a href="/" class="logo">
+                <img src="{{ url_for('static', filename='favicon.png') }}" alt="SnailSynk Icon" style="width: 40px; height: 40px;">
+                <h1 id="snail">SnailSynk</h1>
+            </a>
+            
+            <div class="header-actions">
+                <button id="connectBtn" class="btn-icon" title="Connect a device">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect><line x1="14" y1="14" x2="14" y2="21"></line><line x1="21" y1="14" x2="21" y2="21"></line><line x1="14" y1="21" x2="21" y2="21"></line></svg>
+                </button>
+                <button id="theme-toggle" class="btn-icon" title="Toggle theme">
+                    <span class="sun-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+                    </span>
+                    <span class="moon-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+                    </span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="app-container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <ul class="flash-messages">
+                {% for category, message in messages %}
+                    <li class="{{ category }}">
+                        <span>{{ message }}</span>
+                        <button class="close-flash" onclick="this.parentElement.style.opacity='0'; setTimeout(() => this.parentElement.remove(), 300);">×</button>
+                    </li>
+                {% endfor %}
+                </ul>
+            {% endif %}
+        {% endwith %}
+
+        <div class="main-content">
+            <section class="panel shared-text-section">
+                <div class="panel-header panel-header-with-toggle">
+                    <h2 id="buffer-title">Shared Text Buffer</h2>
+                    <div class="view-toggle">
+                        <span class="toggle-label">Shared</span>
+                        <label class="switch"><input type="checkbox" id="viewToggleSwitch"><span class="slider round"></span></label>
+                        <span class="toggle-label">Pinned</span>
+                    </div>
+                </div>
+                <div class="panel-body">
+                    <div id="shared-text-view">
+                        <p class="section-description" id="sharedTextDescription">'Commit' saves to buffer. 'Select' <span id="selectTextAction">copies to clipboard</span>.</p>
+                        <div class="textarea-wrapper">
+                            <textarea id="sharedTextArea" placeholder="Paste your text here..."></textarea>
+                            <button id="scrollBufferBtn" class="btn-icon buffer-scroll-btn" title="Scroll to End">
+                                <span class="scroll-down-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14m-4-4 4 4 4-4"/></svg></span>
+                                <span class="scroll-up-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5m-4 4 4-4 4 4"/></svg></span>
+                            </button>
+                            <div class="text-meta" id="textMeta">0 chars</div>
+                        </div>
+                        <div class="form-actions buffer-actions">
+                            <button id="commitBtn" class="btn btn-primary">Commit</button>
+                            <button id="pinBtn" class="btn btn-secondary" title="Pin the current text">Pin</button>
+                            <button id="clearBtn" class="btn btn-secondary">Clear</button>
+                            <button id="selectBtn" class="btn btn-secondary">Select</button>
+                        </div>
+                        <div id="clipboardStatus" class="clipboard-status"></div>
+                    </div>
+                    <div id="pinned-messages-view" class="view-hidden">
+                        <p class="section-description">View and manage your 5 most recent pins.</p>
+                        <div id="pinned-messages-container" class="pinned-messages-container"></div>
+                    </div>
+                </div>
+            </section>
+            <div class="right-column-wrapper">
+                <section class="panel upload-section">
+                    <div class="panel-header">
+                        <h2>Upload File</h2>
+                    </div>
+                    <div class="panel-body">
+                        <p class="section-description">Select or drag files to upload to the shared directory.</p>
+                        <form id="uploadForm" method="post" action="{{ url_for('upload_file') }}" enctype="multipart/form-data">
+                            <div class="file-drop-zone" id="fileDropZone">
+                                <p><strong>Drag & drop files here</strong> or click to select</p>
+                            </div>
+                            <input type="file" name="file" id="fileInput" multiple style="display: none;">
+                            <div id="uploadProgressContainer" class="progress-container">
+                                <div class="progress-bar-label">Uploading...</div>
+                                <div class="progress-bar">
+                                    <div id="uploadProgressBar" class="progress-bar-inner"></div>
+                                </div>
+                            </div>
+                            <div class="upload-actions form-actions">
+                                <button type="button" id="chooseButton" class="btn btn-secondary" onclick="document.getElementById('fileInput').click();">Choose File</button>
+                                <button type="submit" id="uploadButton" class="btn btn-primary" disabled>Upload</button>
+                            </div>
+                        </form>
+                    </div>
+                </section>
+                <section class="panel download-section">
+                    <div class="panel-header">
+                        <h2>Download Directory</h2>
+                        {% if files and files|length > 0 %}
+                        <button id="searchToggleBtn" class="btn-icon" title="Search files">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                        </button>
+                        {% endif %}
+                    </div>
+                    <div id="searchContainer" class="search-container">
+                        <!-- MODIFIED: Added a wrapper and a clear button -->
+                        <div class="search-input-wrapper">
+                            <input type="text" id="searchInput" placeholder="Search by filename..." autocomplete="off">
+                            <button id="clearSearchBtn" class="btn-icon" title="Clear search">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="panel-body download-section">
+                        {% if files and files|length > 0 %}
+                            <form id="downloadSelectedForm" method="POST" action="{{ url_for('download_selected_files') }}">
+                                <div class="download-container">
+                                    <div class="table-wrapper">
+                                        <table>
+                                            <thead>
+                                                <tr>
+                                                    <th style="width: auto; text-align: center;"><input type="checkbox" id="selectAllFilesCheckbox" title="Select/Deselect All"></th>
+                                                    <th>Filename</th>
+                                                    <th>Action</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {% for file in files %}
+                                                    {% if file.name is defined %}
+                                                        <tr>
+                                                            <td style="text-align: center;"><input type="checkbox" name="selected_files" value="{{ file.name }}" class="file-checkbox"></td>
+                                                            <td><a href="{{ url_for('download_file', filename=file.encoded_name) }}" download title="Download {{ file.name }}" class="file-link-preview" data-filename="{{ file.encoded_name }}">{{ file.name }}</a></td>
+                                                            <td><a href="{{ url_for('download_file', filename=file.encoded_name) }}" download class="btn-icon" title="Download {{ file.name }}"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg></a></td>
+                                                        </tr>
+                                                    {% else %}
+                                                        <tr><td colspan="3" style="text-align: center; color: var(--c-error);">Error: Invalid file data (missing name)</td></tr>
+                                                    {% endif %}
+                                                {% endfor %}
+                                                <tr id="noResultsRow" style="display: none;">
+                                                    <td colspan="3" style="text-align: center;">No matching files found.</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                                <br>
+                                <div class="form-actions download-specific-actions">
+                                    <button type="submit" id="downloadSelectedBtn" class="btn btn-primary" disabled><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 1.1rem; height: 1.1rem; margin-right: 0.5rem;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>Download Selected</button>
+                                </div>
+                            </form>
+                        {% else %}
+                            <p class="no-files">No files available. Upload a file to get started!</p>
+                        {% endif %}
+                    </div>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <footer class="app-container">
+        <p>© 2025 SnailSynk. Powered by YawnByte.</p>
+    </footer>
+
+    <button id="scrollPageBtn" class="btn-icon floating-scroll-btn" title="Scroll to Bottom">
+        <span class="scroll-down-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14m-4-4 4 4 4-4"/></svg></span>
+        <span class="scroll-up-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5m-4 4 4-4 4 4"/></svg></span>
+    </button>
+
+    <div id="imagePreviewPopup" class="image-preview-popup"></div>
+
+    <div id="connectModal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Connect a Device</h2>
+                <button id="closeConnectModal" class="btn-icon modal-close-btn" title="Close"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+            </div>
+            <div class="modal-body">
+                <div class="view-toggle" style="margin-bottom: 2rem; justify-content: center;">
+                    <span class="toggle-label">Server IP</span>
+                    <label class="switch"><input type="checkbox" id="connectViewToggle"><span class="slider round"></span></label>
+                    <span class="toggle-label">Wi-Fi</span>
+                </div>
+                <div id="ipConnectView">
+                    <p class="modal-description">Scan this QR code to open this page on your mobile device.</p>
+                    <div class="qr-code-container" id="ipQrContainer"><div class="spinner"></div></div>
+                    <p class="qr-label">URL: <strong>http://{{ server_ip }}:5000</strong></p>
+                </div>
+                <div id="wifiConnectView" class="view-hidden">
+                    <p class="modal-description">Your Wi-Fi name is pre-filled. Enter the password to generate a connection QR code.</p>
+                    <form id="wifiQrForm">
+                        <div class="form-group">
+                            <label for="wifiSSID">Network Name (SSID)</label>
+                            <input type="text" id="wifiSSID" name="ssid" placeholder="Could not detect Wi-Fi" required value="{{ current_ssid or '' }}">
+                        </div>
+                        <div class="form-group">
+                            <label for="wifiPassword">Password</label>
+                            <input type="password" id="wifiPassword" name="password" placeholder="Your Wi-Fi password">
+                        </div>
+                        <button type="submit" id="generateWifiQrBtn" class="btn btn-primary">Generate QR Code</button>
+                    </form>
+                    <div class="qr-code-container" id="wifiQrContainer" style="margin-top: 1.5rem;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

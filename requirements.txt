@@ -1,0 +1,7 @@
+Flask==2.2.2
+Flask-SocketIO==5.3.2
+Werkzeug==2.2.2
+qrcode==7.4.2
+Pillow==9.4.0
+rich==13.3.1
+pyperclip==1.8.2
